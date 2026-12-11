@@ -652,9 +652,15 @@
   .confirm-box p { margin: 0; font-size: .95rem; }
   .confirm-box .confirm-actions { margin-top: .75rem; display: flex; gap: .5rem; flex-wrap: wrap; }
   /* Importação: área de arquivo */
-  .file-drop { margin-top: .5rem; border: 2px dashed var(--border); border-radius: var(--radius); background: var(--surface); padding: 1rem; text-align: center; font-size: .9rem; color: var(--dim); cursor: pointer; }
-  .file-drop input { display: none; }
+  .file-drop { position: relative; margin-top: .5rem; border: 2px dashed var(--border); border-radius: var(--radius); background: var(--surface); padding: 1rem; text-align: center; font-size: .9rem; color: var(--dim); cursor: pointer; }
+  /* O input não pode ser display:none: em vários navegadores de celular o
+     toque no rótulo não abre o seletor de arquivo. Escondido visualmente,
+     mas presente na página, o toque funciona. */
+  .file-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
   .file-drop strong { color: var(--accent); }
+  .radio-line { display: flex; gap: .5rem; align-items: flex-start; margin-top: .5rem; font-size: .9rem; line-height: 1.4; cursor: pointer; }
+  .radio-line input { margin-top: .15rem; flex: none; }
+  .cfg-label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .2rem; }
   /* Esconde abas restritas de quem não pode ver (o JS também trava) */
   #mtSeguranca[hidden], #mtAcessos[hidden] { display: none; }
   /* Impressão do roteiro: só o roteiro */
@@ -953,49 +959,32 @@
       <p class="cfg-status" id="cutRulesStatus" role="status"></p>
     </section>
 
-    <section aria-label="Importar serviços" class="config-section" id="importSection" hidden>
-      <h2>Importar serviços</h2>
-      <p class="config-desc">Cole o texto da planilha ou envie o arquivo (.csv, .txt, .tsv, .xls ou .xlsx — só a primeira aba). O cabeçalho é detectado pelos nomes das colunas; SS e localidade ficam só com dígitos e as datas são lidas no horário da Bahia.</p>
+    <section aria-label="Enviar planilha" class="config-section" id="uploadSection" hidden>
+      <h2>Enviar planilha</h2>
+      <p class="config-desc">Envie a planilha de pendências do SCI no formato enviado pela empresa (.xls, .xlsx, .csv, .txt ou .tsv — o arquivo do SCI tem duas abas e o site lê a aba certa sozinho). Também dá para colar o texto copiado da planilha. Só entram SS do Lote IV; os tipos de serviço do SCI já vêm com o prazo certo, e os tipos sem prazo confirmado ficam de fora e aparecem na prévia para você dizer o prazo.</p>
       <div class="cfg-form">
         <div>
-          <label for="importText">Colar texto da planilha</label>
-          <textarea id="importText" placeholder="Cole as linhas aqui, com cabeçalho (SS, tipo, tramitação, localidade…)"></textarea>
+          <span class="cfg-label">O que fazer com a planilha?</span>
+          <label class="radio-line"><input type="radio" name="uploadModo" id="uploadModoCompleta" value="completa" checked /> <span><strong>Planilha completa do SCI</strong> — atualiza tudo: entram as SS novas, as que somem são concluídas e as que voltam reabrem. Use com o arquivo completo de pendências.</span></label>
+          <label class="radio-line" id="uploadModoParcialWrap"><input type="radio" name="uploadModo" id="uploadModoParcial" value="parcial" /> <span><strong>Planilha parcial</strong> — só importa e atualiza as SS que estão no arquivo, sem concluir as que não estão nele. Use com uma lista de poucas SS.</span></label>
+          <p class="hint" id="uploadModoNote" style="margin:.4rem 0 0" hidden>Só o Titular pode aplicar a planilha completa. No seu nível, use a planilha parcial.</p>
         </div>
         <div>
-          <label class="file-drop" for="importFile">Ou toque aqui para <strong>escolher o arquivo</strong> (.csv, .txt, .tsv, .xls, .xlsx)<input id="importFile" type="file" accept=".csv,.txt,.tsv,.xls,.xlsx" /></label>
-          <p class="hint" id="importFileName" style="margin:.4rem 0 0"></p>
-        </div>
-      </div>
-      <div class="cfg-actions">
-        <button type="button" class="cfg-primary" id="importPreviewBtn">Gerar prévia da importação</button>
-      </div>
-      <div id="importPreview"></div>
-      <p class="cfg-status" id="importStatus" role="status"></p>
-      <div class="cfg-actions">
-        <button type="button" class="cfg-primary" id="importApplyBtn" disabled>Aplicar importação</button>
-      </div>
-    </section>
-
-    <section aria-label="Planilha estratificada do SCI" class="config-section" id="estratSection" hidden>
-      <h2>Planilha estratificada do SCI</h2>
-      <p class="config-desc">Envie a planilha estratificada no formato enviado pela empresa, sem depender só deste site. A prévia mostra as SS novas, as que somem, as que voltam e as atualizadas — nada é trocado sem a sua confirmação.</p>
-      <div class="cfg-form">
-        <div>
-          <label for="estratText">Colar texto da planilha estratificada</label>
-          <textarea id="estratText" placeholder="Cole as linhas aqui, com cabeçalho (SS, tipo, tramitação, localidade…)"></textarea>
+          <label for="uploadText">Colar texto da planilha</label>
+          <textarea id="uploadText" placeholder="Cole as linhas aqui, com cabeçalho (SS, tipo, tramitação, localidade…)"></textarea>
         </div>
         <div>
-          <label class="file-drop" for="estratFile">Ou toque aqui para <strong>escolher o arquivo</strong> (.csv, .txt, .tsv, .xls, .xlsx)<input id="estratFile" type="file" accept=".csv,.txt,.tsv,.xls,.xlsx" /></label>
-          <p class="hint" id="estratFileName" style="margin:.4rem 0 0"></p>
+          <label class="file-drop" for="uploadFile">Ou toque aqui para <strong>escolher o arquivo</strong> (.csv, .txt, .tsv, .xls, .xlsx)<input id="uploadFile" type="file" accept=".csv,.txt,.tsv,.xls,.xlsx" /></label>
+          <p class="hint" id="uploadFileName" style="margin:.4rem 0 0"></p>
         </div>
       </div>
       <div class="cfg-actions">
-        <button type="button" class="cfg-primary" id="estratPreviewBtn">Gerar prévia da estratificada</button>
+        <button type="button" class="cfg-primary" id="uploadPreviewBtn">Gerar prévia</button>
       </div>
-      <div id="estratPreview"></div>
-      <p class="cfg-status" id="estratStatus" role="status"></p>
+      <div id="uploadPreview"></div>
+      <p class="cfg-status" id="uploadStatus" role="status"></p>
       <div class="cfg-actions">
-        <button type="button" class="cfg-primary" id="estratApplyBtn" disabled>Aplicar estratificada</button>
+        <button type="button" class="cfg-primary" id="uploadApplyBtn" disabled>Aplicar planilha</button>
       </div>
     </section>
 
@@ -1129,7 +1118,7 @@
         <label for="cdInput">SS da planilha nova (cole a lista)</label>
         <textarea class="cd-textarea" id="cdInput" placeholder="Uma SS por linha, por exemplo:&#10;1060419699&#10;1060179395&#10;&#10;Ou linhas da planilha, com tipo e tramitação:&#10;1060419699; Corte por falta de pagamento; 10/12/2026 08:00"></textarea>
       </div>
-      <p style="margin:0;font-size:.85rem;color:var(--dim)">Cole só as SS que estão abertas na planilha nova. Linhas com tipo e tramitação permitem importar as SS novas; linhas só com o número aparecem na prévia para lançar à mão. Também dá para enviar o arquivo na aba Configurações, em “Planilha estratificada do SCI”.</p>
+      <p style="margin:0;font-size:.85rem;color:var(--dim)">Cole só as SS que estão abertas na planilha nova. Linhas com tipo e tramitação permitem importar as SS novas; linhas só com o número aparecem na prévia para lançar à mão. Também dá para enviar o arquivo na aba Configurações, em “Enviar planilha”.</p>
       <div class="dev-actions">
         <button type="button" class="dev-primary" id="cdGenerate">Gerar prévia</button>
         <button type="button" class="dev-secondary" data-close-closeday>Cancelar</button>
@@ -1441,6 +1430,7 @@ function parseDateValue(v) {
   if (typeof v === "number") return v;
   var s = String(v).trim();
   if (!s) return null;
+  s = s.replace(/\s+às\s+/i, " ");
   var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
   if (m) {
     var d = new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
@@ -2141,11 +2131,14 @@ function syncControls() {
   $("viewPrazos").hidden = state.tab !== "prazos";
   $("quadActions").hidden = !canEdit();
   $("swipeHint").hidden = !canEdit();
-  $("importSection").hidden = !canImport();
+  $("uploadSection").hidden = !canImport();
+  var podeCompleta = canManageConfig();
+  $("uploadModoCompleta").disabled = !podeCompleta;
+  $("uploadModoNote").hidden = podeCompleta;
+  if (!podeCompleta) { $("uploadModoParcial").checked = true; }
   $("reconSection").hidden = !(isTitular() || nivel() === "P");
   $("elLoteSection").hidden = !canManageConfig();
   $("cutRulesSection").hidden = !canManageConfig();
-  $("estratSection").hidden = !canManageConfig();
   $("mtSeguranca").hidden = !canManageUsers();
   $("mtAcessos").hidden = !canSeeAcessos();
   $("perPageStatus").textContent = state.perPage === "todas" ? "Todas as SS na página" : state.perPage + " por página";
@@ -3646,11 +3639,39 @@ function parseCSVText(text) {
   if (field !== "" || row.length) { row.push(field); rows.push(row); }
   return rows;
 }
+/* Códigos de serviço do SCI (ex.: "640 - RECLAMACAO QUALIDADE SERV") para o
+   nome do tipo no painel. Só entram códigos com prazo confirmado; os demais
+   ficam de fora e aparecem na prévia para o Victor dizer o prazo. */
+var SCI_TIPO = {
+  "2": "Ligação nova de água",
+  "12": "Substituição de hidrômetro",
+  "13": "Retirada de hidrômetro",
+  "20": "Corte por falta de pagamento",
+  "21": "Corte a pedido",
+  "24": "Religação normal",
+  "42": "Restabelecimento de ligação suprimida",
+  "86": "Recomposição de pavimento em rua",
+  "114": "Revisar leitura",
+  "116": "Corte no ferrule",
+  "134": "Revisão de ligação cortada",
+  "159": "Recomposição de pavimento em paralelo",
+  "160": "Recomposição de pavimento em rua",
+  "254": "Religação de ramal normal",
+  "269": "Entrega de conta",
+  "271": "Leitura de hidrômetro e atualização cadastral",
+  "290": "Vazamento no hidrômetro",
+  "291": "Vazamento no ramal",
+  "292": "Vazamento no ramal",
+  "294": "Vazamento no ramal",
+  "300": "Transferência de ramal/hidrômetro",
+  "321": "Vazamento na rede",
+  "640": "Reclamação de qualidade do serviço"
+};
 function rowsToServices(rows) {
   /* Detecta o cabeçalho por apelidos; sem cabeçalho, usa a ordem
      SS; tipo; tramitação; localidade; bairro; endereço; equipe;
      programada; observação. */
-  if (!rows || !rows.length) return { linhas: [], recusadas: 0 };
+  if (!rows || !rows.length) return { linhas: [], recusadas: 0, tiposSemPrazo: [] };
   var idx = detectHeaderIndex(rows[0]);
   var start = (idx.ss != null || idx.tipo != null || idx.tramitacao != null) ? 1 : 0;
   var POS = { ss: 0, tipo: 1, tramitacao: 2, localidade: 3, bairro: 4, endereco: 5, equipe: 6, programada: 7, observacao: 8 };
@@ -3659,7 +3680,12 @@ function rowsToServices(rows) {
     var v = i != null && i < row.length ? row[i] : "";
     return v == null ? "" : String(v).trim();
   }
-  var linhas = [], recusadas = 0;
+  var linhas = [], recusadas = 0, tiposSemPrazo = [];
+  function contaSemPrazo(tipo) {
+    var key = tipo || "(sem tipo)";
+    for (var j = 0; j < tiposSemPrazo.length; j++) { if (tiposSemPrazo[j].tipo === key) { tiposSemPrazo[j].n++; return; } }
+    tiposSemPrazo.push({ tipo: key, n: 1 });
+  }
   for (var r = start; r < rows.length; r++) {
     var row = rows[r];
     if (!row || row.join("").trim() === "") continue;
@@ -3667,8 +3693,15 @@ function rowsToServices(rows) {
     var tipo = g(row, "tipo");
     var tram = parseDateValue(g(row, "tramitacao"));
     if (!ss || !tipo || tram == null) { recusadas++; continue; }
+    /* O SCI manda o tipo como "código - nome abreviado" (ex.: "640 -
+       RECLAMACAO QUALIDADE SERV"). Traduz pelo código para o nome do
+       painel, que é o que define o prazo. */
+    var mCod = tipo.match(/^\s*(\d+)\s*[-–—]/);
+    if (mCod && SCI_TIPO[mCod[1]]) tipo = SCI_TIPO[mCod[1]];
     var typeInfo = null;
     for (var i = 0; i < TYPES.length; i++) { if (normKey(TYPES[i].name) === normKey(tipo)) { typeInfo = TYPES[i]; break; } }
+    /* Tipo sem prazo confirmado não entra: fica de fora e aparece na prévia. */
+    if (!typeInfo) { recusadas++; contaSemPrazo(tipo); continue; }
     var locRaw = g(row, "localidade");
     var locDigits = digitsOnly(locRaw);
     var progRaw = g(row, "programada");
@@ -3690,7 +3723,35 @@ function rowsToServices(rows) {
       observacao: obs
     });
   }
-  return { linhas: linhas, recusadas: recusadas };
+  return { linhas: linhas, recusadas: recusadas, tiposSemPrazo: tiposSemPrazo };
+}
+/* Lê as tabelas de um arquivo HTML (o .xls do SCI é HTML, não Excel).
+   Devolve as linhas da tabela que parece uma planilha de serviços, ou
+   null quando o texto não é HTML com tabelas. */
+function rowsFromHtml(text) {
+  var t = String(text == null ? "" : text).trim();
+  if (t.charAt(0) !== "<" || !/<table/i.test(t)) return null;
+  var doc = new DOMParser().parseFromString(t, "text/html");
+  var tables = doc.querySelectorAll("table");
+  var best = null, bestScore = -1, bestHeader = 0;
+  for (var ti = 0; ti < tables.length; ti++) {
+    var rws = [];
+    var trs = tables[ti].querySelectorAll("tr");
+    for (var ri = 0; ri < trs.length; ri++) {
+      var cells = trs[ri].querySelectorAll("th, td");
+      var row = [];
+      for (var ci = 0; ci < cells.length; ci++) row.push((cells[ci].textContent || "").trim());
+      rws.push(row);
+    }
+    var score = rws.length, hdr = 0;
+    for (var h = 0; h < Math.min(rws.length, 10); h++) {
+      var ix = detectHeaderIndex(rws[h] || []);
+      if (ix.ss != null && ix.tipo != null && ix.tramitacao != null) { score += 100000; hdr = h; break; }
+    }
+    if (score > bestScore) { bestScore = score; best = rws; bestHeader = hdr; }
+  }
+  if (!best) return null;
+  return best.slice(bestHeader);
 }
 function readFileRows(file) {
   return new Promise(function (resolve, reject) {
@@ -3701,9 +3762,30 @@ function readFileRows(file) {
       var reader = new FileReader();
       reader.onload = function (e) {
         try {
+          /* O arquivo .xls do SCI não é Excel de verdade: é HTML com
+             tabelas. O leitor de Excel adivinha as datas "06/11/2026" no
+             formato americano (mês/dia) e troca o dia com o mês. Para
+             arquivo HTML, lê as tabelas direto do texto, sem adivinhar
+             datas: as datas chegam como foram escritas (dia/mês/ano). */
+          var htmlRows = rowsFromHtml(new TextDecoder("utf-8").decode(new Uint8Array(e.target.result)));
+          if (htmlRows) { resolve(htmlRows); return; }
           var wb = XLSX.read(e.target.result, { type: "array", cellDates: true });
-          var ws = wb.Sheets[wb.SheetNames[0]];
-          var rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" });
+          /* O arquivo do SCI vem com duas abas: a primeira é só o cabeçalho
+             da EMBASA e a segunda é a planilha de verdade. Não dá para ler
+             sempre a primeira aba: escolhe a aba que parece uma planilha de
+             serviços (cabeçalho com SS, tipo e tramitação) e, empatando, a
+             com mais linhas. Começa do cabeçalho quando ele não é a linha 0. */
+          var bestRows = null, bestScore = -1, bestHeader = 0;
+          wb.SheetNames.forEach(function (nm) {
+            var rws = XLSX.utils.sheet_to_json(wb.Sheets[nm], { header: 1, raw: true, defval: "" });
+            var score = rws.length, hdr = 0;
+            for (var h = 0; h < Math.min(rws.length, 10); h++) {
+              var ix = detectHeaderIndex(rws[h] || []);
+              if (ix.ss != null && ix.tipo != null && ix.tramitacao != null) { score += 100000; hdr = h; break; }
+            }
+            if (score > bestScore) { bestScore = score; bestRows = rws; bestHeader = hdr; }
+          });
+          var rows = (bestRows || []).slice(bestHeader);
           resolve(rows.map(function (r) { return r.map(function (c) { return c instanceof Date ? fmtDateTime(c.getTime()) : String(c == null ? "" : c); }); }));
         } catch (err) { reject(err); }
       };
@@ -3729,65 +3811,24 @@ function previewListHTML(title, items, fmt, note) {
   return html;
 }
 
-/* ---------- importação (colar ou arquivo) ---------- */
-var importLinhas = null;
-function doImportPreview() {
-  var st = $("importStatus");
-  var file = $("importFile").files && $("importFile").files[0];
-  var text = $("importText").value;
-  function useRows(rows) {
-    var parsed = rowsToServices(rows);
-    importLinhas = parsed.linhas;
-    var prev = $("importPreview");
-    prev.innerHTML = previewListHTML("SS prontas para importar (" + parsed.linhas.length + ")", parsed.linhas,
-      function (r) { return "SS " + esc(r.ss) + " · " + esc(r.tipo) + " · tramitação " + esc(fmtDateTime(new Date(r.tramitacao).getTime())) + (r.localidade ? " · localidade " + esc(r.localidade) : ""); },
-      "Confira a lista antes de aplicar. Linhas sem SS, sem tipo ou sem tramitação válida são recusadas.") +
-      (parsed.recusadas > 0 ? '<p style="margin:.5rem 0 0;font-size:.875rem;color:var(--danger);font-weight:600">' + parsed.recusadas + " linha(s) recusada(s) (sem SS, tipo ou tramitação válida).</p>" : "");
-    $("importApplyBtn").disabled = !parsed.linhas.length;
-    if (st) {
-      st.textContent = parsed.linhas.length ? "Prévia pronta com " + parsed.linhas.length + " SS. Confira e toque em “Aplicar importação”." : "Nenhuma linha válida para importar.";
-      st.className = "cfg-status" + (parsed.linhas.length ? " ok" : " err");
-    }
-  }
-  if (file) {
-    if (st) { st.textContent = "Lendo o arquivo…"; st.className = "cfg-status"; }
-    readFileRows(file).then(useRows).catch(function () {
-      if (st) { st.textContent = "Não foi possível ler o arquivo. Confira o formato (.csv, .txt, .tsv, .xls ou .xlsx)."; st.className = "cfg-status err"; }
-    });
-    return;
-  }
-  if (!text.trim()) { if (st) { st.textContent = "Cole o texto da planilha ou escolha um arquivo primeiro."; st.className = "cfg-status err"; } return; }
-  useRows(parseCSVText(text));
+/* ---------- enviar planilha (um só lugar) ---------- */
+var uploadLinhas = null;
+function uploadModoAtual() {
+  var r = document.querySelector('input[name="uploadModo"]:checked');
+  return r ? r.value : "completa";
 }
-function doImportApply() {
-  var st = $("importStatus");
-  if (!importLinhas || !importLinhas.length) return;
-  var btn = $("importApplyBtn");
-  if (btn) btn.disabled = true;
-  if (st) { st.textContent = "Importando " + importLinhas.length + " SS…"; st.className = "cfg-status"; }
-  api("importarServicos", { linhas: importLinhas }).then(function (res) {
-    if (btn) btn.disabled = false;
-    if (res && res.ok) {
-      var msg = "Importação aplicada: " + (res.inseridas || 0) + " inseridas, " + (res.atualizadas || 0) + " atualizadas, " + (res.reabertas || 0) + " reabertas.";
-      if (res.recusadas && res.recusadas.length) msg += " Recusadas: " + res.recusadas.length + ".";
-      if (st) { st.textContent = msg; st.className = "cfg-status ok"; }
-      importLinhas = null;
-      $("importPreview").innerHTML = "";
-      $("importText").value = "";
-      $("importFile").value = "";
-      $("importFileName").textContent = "";
-      loadLiveData(true);
-    } else {
-      if (st) { st.textContent = "Não foi possível importar. " + (res && res.erro ? "(" + res.erro + ")" : "Tente de novo."); st.className = "cfg-status err"; }
-    }
-  }).catch(function () {
-    if (btn) btn.disabled = false;
-    if (st) { st.textContent = "Não foi possível falar com o servidor. Verifique a conexão e tente de novo."; st.className = "cfg-status err"; }
-  });
+function tiposSemPrazoHTML(parsed) {
+  if (!parsed.tiposSemPrazo || !parsed.tiposSemPrazo.length) return "";
+  var total = parsed.tiposSemPrazo.reduce(function (a, t) { return a + t.n; }, 0);
+  return '<p style="margin:.5rem 0 0;font-size:.875rem;color:var(--danger);font-weight:600">Tipos sem prazo confirmado — ficaram de fora (' + total + ' linhas): ' + parsed.tiposSemPrazo.map(function (t) { return esc(t.tipo) + " (" + t.n + ")"; }).join("; ") + ". Avise o prazo de cada um para incluir.</p>";
 }
-
-/* ---------- planilha estratificada do SCI ---------- */
-var estratLinhas = null;
+function limparUpload() {
+  uploadLinhas = null;
+  $("uploadPreview").innerHTML = "";
+  $("uploadText").value = "";
+  $("uploadFile").value = "";
+  $("uploadFileName").textContent = "";
+}
 function estratPreviewHTML(res) {
   var html = "";
   html += previewListHTML("SS novas — serão inseridas", res.novas || [],
@@ -3804,27 +3845,41 @@ function estratPreviewHTML(res) {
   if (res.totalArquivo != null) html += '<p style="margin:.5rem 0 0;font-size:.875rem;color:var(--dim)">Arquivo: ' + res.totalArquivo + " SS · banco: " + (res.totalBanco != null ? res.totalBanco : "—") + " SS.</p>";
   return html;
 }
-function doEstratPreview() {
-  var st = $("estratStatus");
-  var file = $("estratFile").files && $("estratFile").files[0];
-  var text = $("estratText").value;
+function doUploadPreview() {
+  var st = $("uploadStatus");
+  var file = $("uploadFile").files && $("uploadFile").files[0];
+  var text = $("uploadText").value;
+  var modo = uploadModoAtual();
   function useRows(rows) {
     var parsed = rowsToServices(rows);
-    estratLinhas = parsed.linhas;
+    uploadLinhas = parsed.linhas;
+    var prev = $("uploadPreview");
     if (!parsed.linhas.length) {
-      if (st) { st.textContent = "Nenhuma linha válida na estratificada."; st.className = "cfg-status err"; }
+      prev.innerHTML = tiposSemPrazoHTML(parsed);
+      $("uploadApplyBtn").disabled = true;
+      if (st) { st.textContent = "Nenhuma linha válida para importar."; st.className = "cfg-status err"; }
       return;
     }
-    if (st) { st.textContent = "Gerando a prévia com " + parsed.linhas.length + " SS…"; st.className = "cfg-status"; }
-    api("preverEstratificada", { linhas: parsed.linhas }).then(function (res) {
-      if (res && res.ok) {
-        $("estratPreview").innerHTML = estratPreviewHTML(res);
-        $("estratApplyBtn").disabled = false;
-        if (st) { st.textContent = "Prévia pronta. Confira as listas e toque em “Aplicar estratificada” para trocar os dados."; st.className = "cfg-status ok"; }
-      } else if (st) { st.textContent = "Não foi possível gerar a prévia. " + (res && res.erro ? "(" + res.erro + ")" : ""); st.className = "cfg-status err"; }
-    }).catch(function () {
-      if (st) { st.textContent = "Não foi possível falar com o servidor. Verifique a conexão e tente de novo."; st.className = "cfg-status err"; }
-    });
+    if (modo === "completa") {
+      if (st) { st.textContent = "Gerando a prévia com " + parsed.linhas.length + " SS…"; st.className = "cfg-status"; }
+      api("preverEstratificada", { linhas: parsed.linhas }).then(function (res) {
+        if (res && res.ok) {
+          prev.innerHTML = estratPreviewHTML(res) + tiposSemPrazoHTML(parsed);
+          $("uploadApplyBtn").disabled = false;
+          if (st) { st.textContent = "Prévia pronta. Confira as listas e toque em “Aplicar planilha” para trocar os dados."; st.className = "cfg-status ok"; }
+        } else if (st) { st.textContent = "Não foi possível gerar a prévia. " + (res && res.erro ? "(" + res.erro + ")" : ""); st.className = "cfg-status err"; }
+      }).catch(function () {
+        if (st) { st.textContent = "Não foi possível falar com o servidor. Verifique a conexão e tente de novo."; st.className = "cfg-status err"; }
+      });
+      return;
+    }
+    prev.innerHTML = previewListHTML("SS prontas para importar (" + parsed.linhas.length + ")", parsed.linhas,
+      function (r) { return "SS " + esc(r.ss) + " · " + esc(r.tipo) + " · tramitação " + esc(fmtDateTime(new Date(r.tramitacao).getTime())) + (r.localidade ? " · localidade " + esc(r.localidade) : ""); },
+      "Confira a lista antes de aplicar. Linhas sem SS, sem tipo ou sem tramitação válida são recusadas.") +
+      (parsed.recusadas > 0 ? '<p style="margin:.5rem 0 0;font-size:.875rem;color:var(--danger);font-weight:600">' + parsed.recusadas + " linha(s) recusada(s) (sem SS, tipo, tramitação ou tipo sem prazo confirmado).</p>" : "") +
+      tiposSemPrazoHTML(parsed);
+    $("uploadApplyBtn").disabled = false;
+    if (st) { st.textContent = "Prévia pronta com " + parsed.linhas.length + " SS. Confira e toque em “Aplicar planilha”."; st.className = "cfg-status ok"; }
   }
   if (file) {
     if (st) { st.textContent = "Lendo o arquivo…"; st.className = "cfg-status"; }
@@ -3833,39 +3888,55 @@ function doEstratPreview() {
     });
     return;
   }
-  if (!text.trim()) { if (st) { st.textContent = "Cole o texto da estratificada ou escolha um arquivo primeiro."; st.className = "cfg-status err"; } return; }
+  if (!text.trim()) { if (st) { st.textContent = "Cole o texto da planilha ou escolha um arquivo primeiro."; st.className = "cfg-status err"; } return; }
   useRows(parseCSVText(text));
 }
-function doEstratApply() {
-  var st = $("estratStatus");
-  if (!estratLinhas || !estratLinhas.length) return;
-  var btn = $("estratApplyBtn");
-  showConfirm({
-    title: "Aplicar a planilha estratificada?",
-    text: "Os dados do banco serão trocados pela planilha nova, conforme a prévia: SS novas entram, as que somem são concluídas e as que voltam são reabertas.",
-    detail: estratLinhas.length + " SS na planilha nova.",
-    confirmLabel: "Aplicar estratificada",
-    onYes: function () {
-      if (btn) btn.disabled = true;
-      if (st) { st.textContent = "Aplicando a estratificada…"; st.className = "cfg-status"; }
-      api("aplicarEstratificada", { linhas: estratLinhas, confirmar: true }).then(function (res) {
-        if (btn) btn.disabled = false;
-        if (res && res.ok) {
-          var msg = "Estratificada aplicada: " + (res.inseridas || 0) + " inseridas, " + (res.atualizadas || 0) + " atualizadas, " + (res.reabertas || 0) + " reabertas, " + (res.concluidas || 0) + " concluídas.";
-          if (res.recusadas) msg += " Recusadas: " + res.recusadas + ".";
-          if (st) { st.textContent = msg; st.className = "cfg-status ok"; }
-          estratLinhas = null;
-          $("estratPreview").innerHTML = "";
-          $("estratText").value = "";
-          $("estratFile").value = "";
-          $("estratFileName").textContent = "";
-          loadLiveData(true);
-        } else if (st) { st.textContent = "Não foi possível aplicar. " + (res && res.erro ? "(" + res.erro + ")" : ""); st.className = "cfg-status err"; }
-      }).catch(function () {
-        if (btn) btn.disabled = false;
-        if (st) { st.textContent = "Não foi possível falar com o servidor. Verifique a conexão e tente de novo."; st.className = "cfg-status err"; }
-      });
+function doUploadApply() {
+  var st = $("uploadStatus");
+  if (!uploadLinhas || !uploadLinhas.length) return;
+  var btn = $("uploadApplyBtn");
+  if (uploadModoAtual() === "completa") {
+    showConfirm({
+      title: "Aplicar a planilha?",
+      text: "Os dados serão trocados pela planilha nova, conforme a prévia: SS novas entram, as que somem são concluídas e as que voltam são reabertas.",
+      detail: uploadLinhas.length + " SS na planilha nova.",
+      confirmLabel: "Aplicar planilha",
+      onYes: function () {
+        if (btn) btn.disabled = true;
+        if (st) { st.textContent = "Aplicando a planilha…"; st.className = "cfg-status"; }
+        api("aplicarEstratificada", { linhas: uploadLinhas, confirmar: true }).then(function (res) {
+          if (btn) btn.disabled = false;
+          if (res && res.ok) {
+            var msg = "Planilha aplicada: " + (res.inseridas || 0) + " inseridas, " + (res.atualizadas || 0) + " atualizadas, " + (res.reabertas || 0) + " reabertas, " + (res.concluidas || 0) + " concluídas.";
+            if (res.recusadas) msg += " Recusadas: " + res.recusadas + ".";
+            if (st) { st.textContent = msg; st.className = "cfg-status ok"; }
+            limparUpload();
+            loadLiveData(true);
+          } else if (st) { st.textContent = "Não foi possível aplicar. " + (res && res.erro ? "(" + res.erro + ")" : ""); st.className = "cfg-status err"; }
+        }).catch(function () {
+          if (btn) btn.disabled = false;
+          if (st) { st.textContent = "Não foi possível falar com o servidor. Verifique a conexão e tente de novo."; st.className = "cfg-status err"; }
+        });
+      }
+    });
+    return;
+  }
+  if (btn) btn.disabled = true;
+  if (st) { st.textContent = "Importando " + uploadLinhas.length + " SS…"; st.className = "cfg-status"; }
+  api("importarServicos", { linhas: uploadLinhas }).then(function (res) {
+    if (btn) btn.disabled = false;
+    if (res && res.ok) {
+      var msg = "Importação aplicada: " + (res.inseridas || 0) + " inseridas, " + (res.atualizadas || 0) + " atualizadas, " + (res.reabertas || 0) + " reabertas.";
+      if (res.recusadas && res.recusadas.length) msg += " Recusadas: " + res.recusadas.length + ".";
+      if (st) { st.textContent = msg; st.className = "cfg-status ok"; }
+      limparUpload();
+      loadLiveData(true);
+    } else {
+      if (st) { st.textContent = "Não foi possível importar. " + (res && res.erro ? "(" + res.erro + ")" : "Tente de novo."); st.className = "cfg-status err"; }
     }
+  }).catch(function () {
+    if (btn) btn.disabled = false;
+    if (st) { st.textContent = "Não foi possível falar com o servidor. Verifique a conexão e tente de novo."; st.className = "cfg-status err"; }
   });
 }
 
@@ -4169,7 +4240,7 @@ $("logoutBtn").addEventListener("click", function () { logout(false); });
 $("logoutBtn2").addEventListener("click", function () { logout(false); });
 $("addBtn").addEventListener("click", function () { openServiceForm(null); });
 $("closeDayBtn").addEventListener("click", openCloseDay);
-$("importBtn").addEventListener("click", function () { state.view = "config"; render(); setTimeout(function () { var s = $("importSection"); if (s) s.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50); });
+$("importBtn").addEventListener("click", function () { state.view = "config"; render(); setTimeout(function () { var s = $("uploadSection"); if (s) s.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50); });
 $("editForm").addEventListener("submit", submitServiceForm);
 $("cdGenerate").addEventListener("click", cdGeneratePreview);
 $("cdApply").addEventListener("click", cdApplyCloseDay);
@@ -4186,17 +4257,11 @@ $("reconBtn").addEventListener("click", reconciliar);
 $("elLoteSaveBtn").addEventListener("click", saveElLotes);
 $("cutRulesSaveBtn").addEventListener("click", saveCutRules);
 $("avisoAddBtn").addEventListener("click", addAviso);
-$("importPreviewBtn").addEventListener("click", doImportPreview);
-$("importApplyBtn").addEventListener("click", doImportApply);
-$("estratPreviewBtn").addEventListener("click", doEstratPreview);
-$("estratApplyBtn").addEventListener("click", doEstratApply);
-$("importFile").addEventListener("change", function () {
-  var f = $("importFile").files && $("importFile").files[0];
-  $("importFileName").textContent = f ? "Arquivo escolhido: " + f.name : "";
-});
-$("estratFile").addEventListener("change", function () {
-  var f = $("estratFile").files && $("estratFile").files[0];
-  $("estratFileName").textContent = f ? "Arquivo escolhido: " + f.name : "";
+$("uploadPreviewBtn").addEventListener("click", doUploadPreview);
+$("uploadApplyBtn").addEventListener("click", doUploadApply);
+$("uploadFile").addEventListener("change", function () {
+  var f = $("uploadFile").files && $("uploadFile").files[0];
+  $("uploadFileName").textContent = f ? "Arquivo escolhido: " + f.name : "";
 });
 
 /* Cliques delegados: detalhes, roteiros, copiar, edição. */
