@@ -192,6 +192,8 @@
   .sheet-tabs .st-row { margin: 0 auto; width: 100%; max-width: 48rem; display: flex; align-items: flex-end; gap: .25rem; padding: .375rem .5rem 0; }
   .sheet-tab { position: relative; flex: 1 1 0; min-width: 0; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: .45rem; padding: .5rem .35rem; border: none; background: none; border-radius: .75rem .75rem 0 0; font-family: inherit; font-size: .92rem; font-weight: 600; color: var(--dim); cursor: pointer; }
   .sheet-tab svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+  /* Barra inferior (celular): só o símbolo, sem o nome da aba. O nome volta na barra lateral do computador (modo Notebook, abaixo). */
+  .sheet-tab > span:not(.st-badge) { display: none; }
   .sheet-tab.active { background: var(--bg); color: var(--accent); border: 1px solid var(--border); border-bottom: none; border-top: 3px solid var(--accent); box-shadow: 0 -2px 8px rgba(0,0,0,.06); margin-bottom: -1px; }
   .sheet-tab .st-badge { display: none; flex-shrink: 0; white-space: nowrap; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--dim); padding: .1rem .5rem; font-size: .72rem; font-weight: 700; }
   .sheet-tab .st-badge.danger { background: var(--surface); border-color: var(--border); color: var(--danger); }
@@ -495,10 +497,9 @@
   .appearance-card .appearance-text span { color: var(--dim); }
   .appearance-pill { display: inline-flex; flex-shrink: 0; align-items: center; gap: .45rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--dim); padding: .4rem .85rem; font-size: .875rem; font-weight: 600; }
   .appearance-pill svg { width: 1rem; height: 1rem; flex-shrink: 0; }
-  /* Quatro abas na barra inferior do celular: rótulos mais compactos */
+  /* Barra inferior do celular: só o símbolo (o nome da aba fica escondido; ver regra acima) */
   @media (max-width: 480px) {
     .sheet-tab { font-size: .8rem; gap: .3rem; padding-left: .2rem; padding-right: .2rem; }
-    .sheet-tab > span:not(.st-badge) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sheet-tab svg { width: 1.15rem; height: 1.15rem; }
   }
   /* ===== Menu lateral no computador (modo Notebook) =====
@@ -520,6 +521,7 @@
       justify-content: flex-start; gap: .7rem;
       border-radius: var(--radius); padding: .8rem .9rem; font-size: .95rem;
     }
+    body.layout-notebook .sheet-tab > span:not(.st-badge) { display: inline; }
     body.layout-notebook .sheet-tab.active {
       background: var(--accent); color: var(--on-accent);
       border: none; box-shadow: 0 1px 3px rgba(15,35,45,.18); margin-bottom: 0;
