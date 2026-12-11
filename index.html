@@ -1,8 +1,402 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gestão de Serviços — Consulta desativada</title></head>
-<body style="font-family:sans-serif;max-width:600px;margin:40px auto;padding:0 16px;color:#222">
-<h1>Consulta desativada</h1>
-<p>A versão pública de consulta do Gestão de Serviços foi desativada. O sistema agora funciona em um painel único, com acesso por login.</p>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Gestor Definitivo — Entrar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* Tela de entrada do Gestor Definitivo — acesso restrito, só com login.
+     Nenhum dado de serviço, SS, endereço ou prazo aparece aqui: tudo só
+     depois do login, no painel (editar.html), vindo do Apps Script. */
+  :root {
+    color-scheme: light;
+    --bg: #eef3f6; --surface: #ffffff; --surface-alt: #e3ebf0;
+    --text: #16303f; --dim: #5d7484; --border: #c9d6de;
+    --accent: #0b4a73; --on-accent: #ffffff;
+    --danger: #c62f2f; --danger-bg: #fde8e8;
+    --warn: #b97a08; --warn-bg: #fdf3dd;
+    --ok: #1e7a46; --ok-bg: #e4f3ea;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: "Archivo", "Segoe UI", system-ui, sans-serif; font-size: 16px; line-height: 1.5; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+  .entry-card { width: 100%; max-width: 24rem; background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; box-shadow: 0 10px 30px rgba(16,42,58,.12); padding: 2.25rem 1.75rem 2rem; text-align: center; }
+  .entry-drop { width: 3.75rem; height: 3.75rem; margin: 0 auto; display: block; }
+  h1 { margin: .9rem 0 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+  .entry-sub { margin: .3rem 0 0; font-size: .875rem; font-weight: 600; color: var(--dim); }
+  .entry-desc { margin: 1rem 0 0; font-size: .9375rem; color: var(--dim); line-height: 1.5; }
+  form { margin-top: 1.5rem; text-align: left; }
+  .field { margin-top: 1rem; }
+  .field:first-child { margin-top: 0; }
+  label { display: block; font-size: .8rem; font-weight: 700; color: var(--dim); }
+  input[type="text"], input[type="password"] { width: 100%; margin-top: .25rem; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: .7rem .75rem; font-size: 1rem; font-family: inherit; min-height: 2.75rem; text-transform: uppercase; }
+  input[type="password"] { text-transform: none; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .login-row { display: flex; gap: .5rem; align-items: stretch; }
+  .login-prefix { flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: .25rem; min-width: 3rem; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface-alt); color: var(--accent); font-size: 1.125rem; font-weight: 800; padding: 0 .75rem; }
+  .login-row input { margin-top: .25rem; }
+  .pass-wrap { position: relative; }
+  .pass-wrap input { padding-right: 3rem; }
+  .eye-btn { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); border: none; background: none; color: var(--dim); cursor: pointer; padding: .4rem .5rem; font-size: .875rem; font-weight: 700; font-family: inherit; min-height: 2rem; border-radius: 8px; }
+  .eye-btn:hover { color: var(--accent); background: var(--surface-alt); }
+  .hint { margin: .3rem 0 0; font-size: .8rem; color: var(--dim); }
+  .entry-btn { margin-top: 1.5rem; width: 100%; border: none; border-radius: 999px; background: var(--accent); color: var(--on-accent); padding: 1rem 1.5rem; font-size: 1.25rem; font-weight: 800; font-family: inherit; cursor: pointer; min-height: 3.5rem; box-shadow: 0 4px 14px rgba(11,74,115,.28); }
+  .entry-btn:active { background: #083a5c; }
+  .entry-btn:disabled { opacity: .65; cursor: wait; box-shadow: none; }
+  .entry-status { margin: .85rem 0 0; font-size: .875rem; color: var(--dim); min-height: 1.3em; text-align: center; }
+  .entry-status.err { color: var(--danger); font-weight: 600; }
+  .entry-status.ok { color: var(--ok); font-weight: 600; }
+  .link-btn { border: none; background: none; color: var(--accent); font-size: .9375rem; font-weight: 700; font-family: inherit; cursor: pointer; padding: .5rem; text-decoration: underline; text-underline-offset: 3px; }
+  .link-row { margin-top: 1rem; text-align: center; }
+  .back-row { margin-top: .75rem; text-align: center; }
+  .masked-email { margin: .75rem 0 0; font-size: .9375rem; font-weight: 600; color: var(--accent); text-align: center; }
+  .code-input { letter-spacing: .35em; text-align: center; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 1.25rem; font-weight: 700; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 1.5rem; font-size: .78rem; color: var(--dim); text-align: center; }
+</style>
+</head>
+<body>
+<main class="entry-card" aria-label="Entrar no Gestor Definitivo">
+  <svg class="entry-drop" aria-hidden="true" viewBox="0 0 24 24" fill="#1d7fd1"><path d="M12 2.7c3.2 3.9 6.8 8.3 6.8 12a6.8 6.8 0 1 1-13.6 0c0-3.7 3.6-8.1 6.8-12z"/><path d="M9.2 14.6a3.1 3.1 0 0 0 2.3 3.6.7.7 0 0 0 .2-1.4 1.9 1.9 0 0 1-1.4-2.2.65.65 0 1 0-1.1 0z" fill="#bfe1f7"/></svg>
+  <h1>Gestor Definitivo</h1>
+  <p class="entry-sub">Acesso restrito, só com login</p>
+  <p class="entry-desc">Entre com a sua identificação de acesso e a sua senha para ver o painel de serviços do seu lote.</p>
+
+  <!-- Modo: entrar -->
+  <form id="loginForm" autocomplete="on">
+    <div class="field">
+      <label for="loginUser">Identificação de acesso</label>
+      <div class="login-row" id="loginRow">
+        <span class="login-prefix" id="loginPrefix" hidden></span>
+        <input id="loginUser" name="user" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="Ex.: T + números" required />
+      </div>
+      <p class="hint" id="loginHint">A identificação começa com a inicial do seu nível (T, G, R, P ou B) seguida dos números.</p>
+    </div>
+    <div class="field">
+      <label for="loginPass">Senha</label>
+      <div class="pass-wrap">
+        <input id="loginPass" name="pass" type="password" autocomplete="current-password" required />
+        <button type="button" class="eye-btn" data-eye="loginPass" aria-label="Mostrar ou esconder a senha">Mostrar</button>
+      </div>
+    </div>
+    <p class="entry-status" id="loginStatus" role="status"></p>
+    <button type="submit" class="entry-btn" id="loginSubmit">Entrar</button>
+    <div class="link-row">
+      <button type="button" class="link-btn" id="forgotLink">Esqueci minha senha</button>
+    </div>
+  </form>
+
+  <!-- Modo: troca obrigatória da senha inicial -->
+  <form id="firstAccessForm" hidden autocomplete="off">
+    <p class="entry-desc" style="margin-top:0">Esta é a sua senha inicial. Crie uma senha nova para continuar — ela só vale a partir de agora.</p>
+    <div class="field">
+      <label for="firstNew">Senha nova (mínimo 6 caracteres)</label>
+      <div class="pass-wrap">
+        <input id="firstNew" type="password" autocomplete="new-password" minlength="6" required />
+        <button type="button" class="eye-btn" data-eye="firstNew" aria-label="Mostrar ou esconder a senha">Mostrar</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="firstConfirm">Confirme a senha nova</label>
+      <div class="pass-wrap">
+        <input id="firstConfirm" type="password" autocomplete="new-password" minlength="6" required />
+        <button type="button" class="eye-btn" data-eye="firstConfirm" aria-label="Mostrar ou esconder a senha">Mostrar</button>
+      </div>
+    </div>
+    <p class="entry-status" id="firstStatus" role="status"></p>
+    <button type="submit" class="entry-btn" id="firstSubmit">Trocar senha e entrar</button>
+    <div class="back-row">
+      <button type="button" class="link-btn" data-show="login">Voltar para o login</button>
+    </div>
+  </form>
+
+  <!-- Modo: esqueci a senha -->
+  <form id="forgotForm" hidden autocomplete="off">
+    <p class="entry-desc" style="margin-top:0">Digite a sua identificação de acesso. Se ela estiver cadastrada, um código de 4 dígitos vai para o seu e-mail.</p>
+    <div class="field">
+      <label for="forgotUser">Identificação de acesso</label>
+      <input id="forgotUser" type="text" autocapitalize="characters" spellcheck="false" required />
+    </div>
+    <p class="masked-email" id="forgotEmail" hidden></p>
+    <div id="forgotStep2" hidden>
+      <div class="field">
+        <label for="forgotCode">Código de 4 dígitos</label>
+        <input id="forgotCode" class="code-input" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="0000" />
+      </div>
+      <div class="field">
+        <label for="forgotNew">Senha nova (mínimo 6 caracteres)</label>
+        <div class="pass-wrap">
+          <input id="forgotNew" type="password" autocomplete="new-password" minlength="6" />
+          <button type="button" class="eye-btn" data-eye="forgotNew" aria-label="Mostrar ou esconder a senha">Mostrar</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="forgotConfirm">Confirme a senha nova</label>
+        <div class="pass-wrap">
+          <input id="forgotConfirm" type="password" autocomplete="new-password" minlength="6" />
+          <button type="button" class="eye-btn" data-eye="forgotConfirm" aria-label="Mostrar ou esconder a senha">Mostrar</button>
+        </div>
+      </div>
+    </div>
+    <p class="entry-status" id="forgotStatus" role="status"></p>
+    <button type="submit" class="entry-btn" id="forgotSubmit">Enviar código</button>
+    <div class="back-row">
+      <button type="button" class="link-btn" data-show="login">Voltar para o login</button>
+    </div>
+  </form>
+
+  <footer>Gestor Definitivo · Lote IV · sem login, nenhum dado aparece aqui.</footer>
+</main>
+
+<script>
+/* Tela de entrada do Gestor Definitivo (versão GitHub).
+   Só login: nenhuma SS, endereço ou prazo aparece sem login. O login vai
+   por POST para o Apps Script (porteiro); o token volta em sessionStorage
+   e o painel fica em editar.html. Suporte a ?inicial=T|G|R|P|B, que trava
+   a inicial da identificação de acesso. */
+(function () {
+  "use strict";
+  var API_URL = "https://script.google.com/macros/s/AKfycbydh5ZYc5S_BQEZJ_99Q3JU3_s9V_FCvXl9WpBlOgowrUT_HrTFa8Vj8N_dz0fT7FWyfg/exec";
+  var TOKEN_KEY = "gdToken";
+  var USER_KEY = "gdUsuario";
+
+  function api(action, payload) {
+    var body = payload || {};
+    body.action = action;
+    return fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); });
+  }
+  function saveSession(token, usuario) {
+    try {
+      sessionStorage.setItem(TOKEN_KEY, token);
+      sessionStorage.setItem(USER_KEY, JSON.stringify(usuario || null));
+    } catch (e) {}
+  }
+  function goPanel() { window.location.href = "editar.html"; }
+
+  /* Registra o acesso na aba "Acessos" da planilha (doGet do Apps Script).
+     Uma única vez, no clique de "Entrar" depois do login — nunca ao
+     carregar a página nem nas atualizações automáticas. Disparo sem
+     esperar resposta: se a rede falhar, o login continua normalmente. */
+  function registrarAcesso() {
+    try {
+      var url = API_URL + "?ua=" + encodeURIComponent(navigator.userAgent || "").slice(0, 200)
+        + "&ref=" + encodeURIComponent(document.referrer || "").slice(0, 200);
+      fetch(url, { method: "GET", mode: "no-cors" }).catch(function () {});
+    } catch (e) {}
+  }
+
+  /* Se já existe sessão nesta aba, vai direto para o painel. */
+  var existingToken = null;
+  try { existingToken = sessionStorage.getItem(TOKEN_KEY); } catch (e) {}
+  if (existingToken) { goPanel(); return; }
+
+  /* ?inicial=T|G|R|P|B trava a inicial da identificação. */
+  var lockedInitial = "";
+  try {
+    var params = new URLSearchParams(window.location.search || "");
+    var ini = (params.get("inicial") || "").trim().toUpperCase();
+    if (["T", "G", "R", "P", "B"].indexOf(ini) >= 0) lockedInitial = ini;
+  } catch (e) {}
+  var loginInput = document.getElementById("loginUser");
+  var prefixEl = document.getElementById("loginPrefix");
+  var hintEl = document.getElementById("loginHint");
+  if (lockedInitial) {
+    prefixEl.textContent = lockedInitial;
+    prefixEl.hidden = false;
+    loginInput.placeholder = "Só os números";
+    loginInput.setAttribute("inputmode", "numeric");
+    hintEl.textContent = "A sua identificação começa com " + lockedInitial + " (nível travado por este link). Digite só os números.";
+  }
+
+  function readLogin() {
+    var v = (loginInput.value || "").trim().toUpperCase().replace(/\s+/g, "");
+    if (lockedInitial) return lockedInitial + v.replace(/^[TGRPB]/, "");
+    return v;
+  }
+  loginInput.addEventListener("input", function () {
+    loginInput.value = (loginInput.value || "").toUpperCase().replace(/\s+/g, "");
+  });
+  document.getElementById("forgotUser").addEventListener("input", function (e) {
+    e.target.value = (e.target.value || "").toUpperCase().replace(/\s+/g, "");
+  });
+
+  /* Olho para mostrar/esconder a senha. */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-eye]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var input = document.getElementById(btn.getAttribute("data-eye"));
+      if (!input) return;
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.textContent = show ? "Esconder" : "Mostrar";
+    });
+  });
+
+  var loginForm = document.getElementById("loginForm");
+  var firstForm = document.getElementById("firstAccessForm");
+  var forgotForm = document.getElementById("forgotForm");
+  function showMode(mode) {
+    loginForm.hidden = mode !== "login";
+    firstForm.hidden = mode !== "first";
+    forgotForm.hidden = mode !== "forgot";
+    window.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-show='login']"), function (b) {
+    b.addEventListener("click", function () { showMode("login"); });
+  });
+  document.getElementById("forgotLink").addEventListener("click", function () {
+    document.getElementById("forgotUser").value = readLogin();
+    document.getElementById("forgotStep2").hidden = true;
+    document.getElementById("forgotEmail").hidden = true;
+    document.getElementById("forgotSubmit").textContent = "Enviar código";
+    setStatus("forgotStatus", "");
+    showMode("forgot");
+  });
+
+  function setStatus(id, msg, kind) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg || "";
+    el.className = "entry-status" + (kind ? " " + kind : "");
+  }
+  function friendlyError(res) {
+    if (!res) return "Não foi possível falar com o servidor. Verifique a conexão e tente de novo.";
+    if (res.erro === "login_invalido" || res.erro === "usuario_ou_senha_invalidos" || res.erro === "nao_autorizado") return "Identificação ou senha incorretas. Tente de novo.";
+    if (res.erro === "usuario_bloqueado") return "Este acesso está bloqueado. Fale com o titular do sistema.";
+    if (res.erro === "senha_inicial_expirada") return "A senha inicial expirou (só vale 1 hora). Peça uma senha inicial nova ao titular do sistema.";
+    if (res.erro === "codigo_invalido") return "Código incorreto. Confira o código do e-mail e tente de novo.";
+    if (res.erro === "codigo_expirado") return "O código expirou. Peça um código novo.";
+    if (res.erro === "senhas_diferentes") return "As senhas novas não batem. Digite a mesma senha nos dois campos.";
+    if (res.erro === "senha_curta") return "A senha nova precisa ter pelo menos 6 caracteres.";
+    if (res.erro === "usuario_nao_encontrado") return "Essa identificação não está cadastrada.";
+    if (res.erro) return "Não foi possível continuar (" + res.erro + "). Tente de novo.";
+    return "Não foi possível falar com o servidor. Verifique a conexão e tente de novo.";
+  }
+
+  var tempToken = null;
+
+  /* --- Entrar --- */
+  loginForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var user = readLogin();
+    var pass = document.getElementById("loginPass").value;
+    var submit = document.getElementById("loginSubmit");
+    if (!user || !pass) { setStatus("loginStatus", "Digite a identificação e a senha.", "err"); return; }
+    setStatus("loginStatus", "Verificando…");
+    submit.disabled = true;
+    api("login", { user: user, pass: pass }).then(function (res) {
+      submit.disabled = false;
+      if (res && res.ok && res.token) {
+        saveSession(res.token, res.usuario);
+        registrarAcesso();
+        goPanel();
+      } else if (res && res.ok && res.tokenTemporario && res.exigeTrocaSenha) {
+        tempToken = res.tokenTemporario;
+        setStatus("firstStatus", "");
+        showMode("first");
+        document.getElementById("firstNew").focus();
+      } else {
+        setStatus("loginStatus", friendlyError(res), "err");
+      }
+    }).catch(function () {
+      submit.disabled = false;
+      setStatus("loginStatus", friendlyError(null), "err");
+    });
+  });
+
+  /* --- Troca obrigatória da senha inicial --- */
+  firstForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var nova = document.getElementById("firstNew").value;
+    var conf = document.getElementById("firstConfirm").value;
+    var submit = document.getElementById("firstSubmit");
+    if (!nova || nova.length < 6) { setStatus("firstStatus", "A senha nova precisa ter pelo menos 6 caracteres.", "err"); return; }
+    if (nova !== conf) { setStatus("firstStatus", "As senhas novas não batem. Digite a mesma senha nos dois campos.", "err"); return; }
+    if (!tempToken) { setStatus("firstStatus", "Sessão expirada. Entre de novo com a senha inicial.", "err"); showMode("login"); return; }
+    setStatus("firstStatus", "Trocando a senha…");
+    submit.disabled = true;
+    api("trocarSenhaPrimeiroAcesso", { tokenTemporario: tempToken, novaSenha: nova, confirmarSenha: conf }).then(function (res) {
+      submit.disabled = false;
+      if (res && res.ok && res.token) {
+        saveSession(res.token, res.usuario);
+        registrarAcesso();
+        goPanel();
+      } else {
+        setStatus("firstStatus", friendlyError(res), "err");
+      }
+    }).catch(function () {
+      submit.disabled = false;
+      setStatus("firstStatus", friendlyError(null), "err");
+    });
+  });
+
+  /* --- Esqueci a senha: passo 1 pede o código, passo 2 redefine --- */
+  var forgotLogin = "";
+  var forgotStep = 1;
+  forgotForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var submit = document.getElementById("forgotSubmit");
+    if (forgotStep === 1) {
+      forgotLogin = (document.getElementById("forgotUser").value || "").trim().toUpperCase();
+      if (!forgotLogin) { setStatus("forgotStatus", "Digite a sua identificação de acesso.", "err"); return; }
+      setStatus("forgotStatus", "Enviando o código…");
+      submit.disabled = true;
+      api("solicitarRecuperacao", { login: forgotLogin }).then(function (res) {
+        submit.disabled = false;
+        if (res && res.ok) {
+          var em = document.getElementById("forgotEmail");
+          em.textContent = res.emailMascarado ? ("Código enviado para " + res.emailMascarado) : "Código enviado para o seu e-mail.";
+          em.hidden = false;
+          document.getElementById("forgotStep2").hidden = false;
+          document.getElementById("forgotCode").required = true;
+          document.getElementById("forgotNew").required = true;
+          document.getElementById("forgotConfirm").required = true;
+          forgotStep = 2;
+          submit.textContent = "Redefinir senha";
+          setStatus("forgotStatus", "Digite o código de 4 dígitos e a senha nova.", "ok");
+          document.getElementById("forgotCode").focus();
+        } else {
+          setStatus("forgotStatus", friendlyError(res), "err");
+        }
+      }).catch(function () {
+        submit.disabled = false;
+        setStatus("forgotStatus", friendlyError(null), "err");
+      });
+      return;
+    }
+    var codigo = (document.getElementById("forgotCode").value || "").trim();
+    var nova = document.getElementById("forgotNew").value;
+    var conf = document.getElementById("forgotConfirm").value;
+    if (!/^\d{4}$/.test(codigo)) { setStatus("forgotStatus", "Digite o código de 4 dígitos que chegou no e-mail.", "err"); return; }
+    if (!nova || nova.length < 6) { setStatus("forgotStatus", "A senha nova precisa ter pelo menos 6 caracteres.", "err"); return; }
+    if (nova !== conf) { setStatus("forgotStatus", "As senhas novas não batem. Digite a mesma senha nos dois campos.", "err"); return; }
+    setStatus("forgotStatus", "Redefinindo a senha…");
+    submit.disabled = true;
+    api("redefinirSenhaComCodigo", { login: forgotLogin, codigo: codigo, novaSenha: nova, confirmarSenha: conf }).then(function (res) {
+      submit.disabled = false;
+      if (res && res.ok) {
+        setStatus("forgotStatus", "Senha redefinida. Entre com a senha nova.", "ok");
+        forgotStep = 1;
+        document.getElementById("loginUser").value = forgotLogin;
+        document.getElementById("loginPass").value = "";
+        setTimeout(function () { showMode("login"); document.getElementById("loginPass").focus(); }, 1200);
+      } else {
+        setStatus("forgotStatus", friendlyError(res), "err");
+      }
+    }).catch(function () {
+      submit.disabled = false;
+      setStatus("forgotStatus", friendlyError(null), "err");
+    });
+  });
+})();
+</script>
 </body>
 </html>
